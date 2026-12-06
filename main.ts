@@ -37,9 +37,13 @@ function validate(text: string): void {
   if (text.includes("\n") || text.includes("\r")) {
     throw new Error("entry must be a single line");
   }
-  // One sentence: exactly one sentence-ending full stop, at the end.
-  const stops = (text.match(/\./g) ?? []).length;
-  if (stops !== 1 || !text.endsWith(".")) {
+  // One sentence: ends with a full stop, and no sentence boundary
+  // (a full stop followed by a space) anywhere before the end. A dot
+  // inside a filename such as "main.ts" is not a boundary.
+  if (!text.endsWith(".")) {
+    throw new Error("entry must be exactly one sentence");
+  }
+  if (text.slice(0, -1).includes(". ")) {
     throw new Error("entry must be exactly one sentence");
   }
 }
